@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= user.username %> – MovieStream</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/movies" class="brand">🎬 MovieStream</a>
+    <div class="nav-links">
+      <a href="/movies">Movies</a>
+      <a href="/users" class="active">Users</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <a href="/users" class="back-link">← Back to Users</a>
+
+    <div class="detail-card">
+      <div class="detail-body">
+        <div class="detail-header">
+          <div>
+            <h1><%= user.username %></h1>
+            <p class="subtitle"><%= user.full_name || '' %> &middot; <%= user.email %></p>
+          </div>
+          <div class="detail-actions">
+            <a href="/users/<%= user._id %>/edit" class="btn">Edit</a>
+            <form method="POST" action="/users/<%= user._id %>?_method=DELETE" onsubmit="return confirm('Delete this user?')">
+              <button class="btn btn-danger">Delete</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="meta-row">
+          <span><strong>ID:</strong> <%= user.cust_id %></span>
+          <span><strong>Country:</strong> <%= user.country || '—' %></span>
+          <span><strong>Gender:</strong> <%= user.gender || '—' %></span>
+          <span><strong>Age:</strong> <%= user.age || '—' %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2>Watch History (<%= user.watchHistory.length %>)</h2>
+      </div>
+
+      <!-- Add watch form -->
+      <details class="collapsible">
+        <summary>+ Log a Watch</summary>
+        <form method="POST" action="/users/<%= user._id %>/watches" class="form-inline">
+          <select name="movie_id" required class="input-select">
+            <option value="">— Select Movie —</option>
+            <% movies.forEach(m => { %>
+              <option value="<%= m.movie_id %>"><%= m.title %></option>
+            <% }) %>
+          </select>
+          <select name="rating" class="input-select">
+            <option value="">Rating</option>
+            <option value="5">⭐⭐⭐⭐⭐ 5</option>
+            <option value="4">⭐⭐⭐⭐ 4</option>
+            <option value="3">⭐⭐⭐ 3</option>
+            <option value="2">⭐⭐ 2</option>
+            <option value="1">⭐ 1</option>
+          </select>
+          <select name="device" class="input-select">
+            <option value="pc">PC</option>
+            <option value="mac">Mac</option>
+            <option value="mobile">Mobile</option>
+            <option value="tablet">Tablet</option>
+            <option value="tv">TV</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Log Watch</button>
+        </form>
+      </details>
+
+      <% if (user.watchHistory.length === 0) { %>
+        <div class="empty-state">No watches logged yet.</div>
+      <% } else { %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Movie</th>
+              <th>Rating</th>
+              <th>Device</th>
+              <th>Date</th>
+              <th>Remove</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% [...user.watchHistory].reverse().forEach(w => { %>
+              <tr>
+                <td><strong><%= w.movie_title %></strong></td>
+                <td>
+                  <% if (w.rating) { %>
+                    <span><%= '⭐'.repeat(w.rating) %></span>
+                  <% } else { %>
+                    —
+                  <% } %>
+                </td>
+                <td><%= w.device %></td>
+                <td><%= new Date(w.watched_at).toLocaleDateString() %></td>
+                <td>
+                  <form method="POST" action="/users/<%= user._id %>/watches/<%= w.movie_id %>?_method=DELETE" onsubmit="return confirm('Remove this entry?')">
+                    <button class="btn btn-sm btn-danger">✕</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  </main>
+</body>
+</html>

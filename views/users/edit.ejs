@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit <%= user.username %> – MovieStream</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/movies" class="brand">🎬 MovieStream</a>
+    <div class="nav-links">
+      <a href="/movies">Movies</a>
+      <a href="/users" class="active">Users</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <a href="/users/<%= user._id %>" class="back-link">← Back to User</a>
+    <h1>Edit: <%= user.username %></h1>
+
+    <form method="POST" action="/users/<%= user._id %>?_method=PUT" class="form-card">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Username *</label>
+          <input type="text" name="username" required class="input" value="<%= user.username %>">
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" name="email" required class="input" value="<%= user.email %>">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="full_name" class="input" value="<%= user.full_name || '' %>">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Country</label>
+          <input type="text" name="country" class="input" value="<%= user.country || '' %>">
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select name="gender" class="input-select">
+            <option value="">—</option>
+            <option value="M" <%= user.gender === 'M' ? 'selected' : '' %>>Male</option>
+            <option value="F" <%= user.gender === 'F' ? 'selected' : '' %>>Female</option>
+            <option value="Other" <%= user.gender === 'Other' ? 'selected' : '' %>>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" name="age" min="13" max="120" class="input" value="<%= user.age || '' %>">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="/users/<%= user._id %>" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

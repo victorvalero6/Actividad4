@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= movie.title %> – MovieStream</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/movies" class="brand">🎬 MovieStream</a>
+    <div class="nav-links">
+      <a href="/movies" class="active">Movies</a>
+      <a href="/users">Users</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <a href="/movies" class="back-link">← Back to Movies</a>
+
+    <div class="detail-card">
+      <% if (movie.image_url) { %>
+        <img src="<%= movie.image_url %>" alt="<%= movie.title %>" class="detail-img detail-poster" onerror="this.style.display='none'">
+      <% } %>
+      <div class="detail-body">
+        <div class="detail-header">
+          <h1><%= movie.title %></h1>
+          <div class="detail-actions">
+            <a href="/movies/<%= movie._id %>/edit" class="btn">Edit</a>
+            <form method="POST" action="/movies/<%= movie._id %>?_method=DELETE" onsubmit="return confirm('Delete this movie?')">
+              <button class="btn btn-danger">Delete</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="meta-row">
+          <span><strong>Year:</strong> <%= movie.year || '—' %></span>
+          <span><strong>Runtime:</strong> <%= movie.runtime ? movie.runtime + ' min' : '—' %></span>
+          <span><strong>Price:</strong> $<%= movie.list_price %></span>
+          <span><strong>Views:</strong> <%= movie.views %></span>
+        </div>
+
+        <div class="tags" style="margin: 12px 0">
+          <% movie.genres.forEach(g => { %>
+            <span class="tag"><%= g %></span>
+          <% }) %>
+        </div>
+
+        <% if (movie.summary) { %>
+          <p class="summary"><%= movie.summary %></p>
+        <% } %>
+
+        <% if (movie.cast && movie.cast.length > 0) { %>
+          <h3>Cast</h3>
+          <ul class="cast-list">
+            <% movie.cast.forEach(c => { %>
+              <li><strong><%= c.name %></strong><% if (c.character) { %> as <em><%= c.character %></em><% } %></li>
+            <% }) %>
+          </ul>
+        <% } %>
+
+        <% if (movie.crew && movie.crew.length > 0) { %>
+          <h3>Crew</h3>
+          <ul class="cast-list">
+            <% movie.crew.forEach(c => { %>
+              <li><strong><%= c.job %>:</strong> <%= c.names.join(', ') %></li>
+            <% }) %>
+          </ul>
+        <% } %>
+
+        <% if (movie.budget || movie.gross) { %>
+          <div class="meta-row" style="margin-top:12px">
+            <% if (movie.budget) { %><span><strong>Budget:</strong> $<%= movie.budget.toLocaleString() %></span><% } %>
+            <% if (movie.gross) { %><span><strong>Gross:</strong> $<%= movie.gross.toLocaleString() %></span><% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MovieStream</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/movies" class="brand">🎬 MovieStream</a>
+    <div class="nav-links">
+      <a href="/movies" class="active">Movies</a>
+      <a href="/users">Users</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>All Movies <span class="count">(<%= movies.length %>)</span></h1>
+      <a href="/movies/new" class="btn btn-primary">+ Add Movie</a>
+    </div>
+
+    <form class="filter-bar" method="GET" action="/movies">
+      <input type="text" name="q" placeholder="Search titles..." value="<%= q || '' %>" class="input-search">
+      <select name="genre" class="input-select">
+        <option value="">All genres</option>
+        <% genres.forEach(g => { %>
+          <option value="<%= g %>" <%= genre === g ? 'selected' : '' %>><%= g %></option>
+        <% }) %>
+      </select>
+      <button type="submit" class="btn">Filter</button>
+      <% if (q || genre) { %>
+        <a href="/movies" class="btn btn-ghost">Clear</a>
+      <% } %>
+    </form>
+
+    <% if (movies.length === 0) { %>
+      <div class="empty-state">No movies found. <a href="/movies/new">Add one?</a></div>
+    <% } else { %>
+      <div class="poster-grid">
+        <% movies.forEach(movie => { %>
+          <div class="poster-card">
+            <a href="/movies/<%= movie._id %>" class="poster-link">
+              <% if (movie.image_url) { %>
+                <img src="<%= movie.image_url %>" alt="<%= movie.title %>" class="poster-img" loading="lazy">
+              <% } else { %>
+                <div class="poster-placeholder">
+                  <span><%= movie.title.charAt(0) %></span>
+                </div>
+              <% } %>
+              <div class="poster-overlay">
+                <div class="poster-overlay-content">
+                  <h3 class="poster-title"><%= movie.title %></h3>
+                  <p class="poster-meta"><%= movie.year %><% if (movie.runtime) { %> · <%= movie.runtime %>m<% } %></p>
+                  <div class="poster-genres">
+                    <% movie.genres.slice(0,2).forEach(g => { %>
+                      <span class="poster-tag"><%= g %></span>
+                    <% }) %>
+                  </div>
+                  <div class="poster-play">▶ Ver</div>
+                </div>
+              </div>
+            </a>
+            <div class="poster-actions">
+              <a href="/movies/<%= movie._id %>/edit" class="btn btn-sm btn-icon" title="Edit">✏️</a>
+              <form method="POST" action="/movies/<%= movie._id %>?_method=DELETE" onsubmit="return confirm('Delete <%= movie.title.replace(/'/g, "\\'") %>?')">
+                <button class="btn btn-sm btn-icon btn-danger-icon" title="Delete">🗑️</button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

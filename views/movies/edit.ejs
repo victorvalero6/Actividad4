@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit <%= movie.title %> – MovieStream</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/movies" class="brand">🎬 MovieStream</a>
+    <div class="nav-links">
+      <a href="/movies" class="active">Movies</a>
+      <a href="/users">Users</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <a href="/movies/<%= movie._id %>" class="back-link">← Back to Movie</a>
+    <h1>Edit: <%= movie.title %></h1>
+
+    <form method="POST" action="/movies/<%= movie._id %>?_method=PUT" class="form-card">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" name="title" required class="input" value="<%= movie.title %>">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Year</label>
+          <input type="number" name="year" min="1900" max="2030" class="input" value="<%= movie.year || '' %>">
+        </div>
+        <div class="form-group">
+          <label>Runtime (min)</label>
+          <input type="number" name="runtime" min="1" class="input" value="<%= movie.runtime || '' %>">
+        </div>
+        <div class="form-group">
+          <label>Price ($)</label>
+          <input type="number" name="list_price" step="0.01" min="0" class="input" value="<%= movie.list_price %>">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Genres</label>
+        <div class="genre-grid">
+          <% genres.forEach(g => { %>
+            <label class="checkbox-label">
+              <input type="checkbox" name="genres" value="<%= g %>" <%= movie.genres.includes(g) ? 'checked' : '' %>> <%= g %>
+            </label>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Summary</label>
+        <textarea name="summary" rows="4" class="input"><%= movie.summary || '' %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Director</label>
+        <input type="text" name="director" class="input"
+          value="<%= movie.crew.find(c => c.job === 'Director')?.names[0] || '' %>">
+      </div>
+
+      <div class="form-group">
+        <label>Cast</label>
+        <div id="cast-container">
+          <% if (movie.cast.length > 0) { %>
+            <% movie.cast.forEach(c => { %>
+              <div class="cast-row">
+                <input type="text" name="cast_names" placeholder="Actor name" class="input" value="<%= c.name %>">
+                <input type="text" name="cast_chars" placeholder="Character" class="input" value="<%= c.character || '' %>">
+              </div>
+            <% }) %>
+          <% } else { %>
+            <div class="cast-row">
+              <input type="text" name="cast_names" placeholder="Actor name" class="input">
+              <input type="text" name="cast_chars" placeholder="Character" class="input">
+            </div>
+          <% } %>
+        </div>
+        <button type="button" onclick="addCastRow()" class="btn btn-ghost btn-sm" style="margin-top:8px">+ Add Actor</button>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="/movies/<%= movie._id %>" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    function addCastRow() {
+      const container = document.getElementById('cast-container');
+      if (container.children.length >= 8) return;
+      const div = document.createElement('div');
+      div.className = 'cast-row';
+      div.innerHTML = '<input type="text" name="cast_names" placeholder="Actor name" class="input"><input type="text" name="cast_chars" placeholder="Character" class="input">';
+      container.appendChild(div);
+    }
+  </script>
+</body>
+</html>
